@@ -1,0 +1,102 @@
+@startuml
+class Pessoa <<abstract>> {
+    #String nome
+    #int idade
+    #String localizacao
+    #List<String> interesses
+    #List<String> habilidades
+    #List<String> personalidade
+    #List<String> experiencias
+    +getNome() : String
+    +getIdade() : int
+    +getLocalizacao() : String
+    +adicionarInteresse(interesse: String)
+    +adicionarHabilidade(habilidade: String)
+    +adicionarExperiencia(experiencia: String)
+    +mudarLocalizacao(nova_localizacao: String)
+    +crescer(nova_idade: int)
+    +mostrarStatus()
+    +apresentarFase() *
+    -- Propriedades Python --
+    +nome : String
+    +idade : int
+    +localizacao : String
+}
+class PrimeirasMemoria {
+    -String primeira_palavra
+    +apresentarFase()
+    +descobrirIrmao()
+}
+class CriancaEscolar {
+    -bool tem_irma
+    -bool caligrafia_ruim
+    +apresentarFase()
+    +ganharConsole(console: String)
+    +visitarPaiPortoAlegre()
+}
+class PreAdolescente {
+    +apresentarFase()
+    +transformacaoPersonalidade()
+    +recusarOlimpiadaMatematica()
+}
+class AdolescenteTecnico {
+    -String curso_tecnico
+    +apresentarFase()
+    +descobrirVocacao()
+    +primeiraViagemInternacional()
+}
+class JovemAdultoUniversitario {
+    -String curso_superior
+    -List<String> experiencias_profissionais
+    +apresentarFase()
+    +iniciarCarreiraTI()
+    +transicaoCienciaDados()
+}
+class CicloVida {
+    -String nome
+    -List<Pessoa> fases
+    -Pessoa fase_atual
+    +criarCicloCompleto()
+}
+Pessoa <|-- PrimeirasMemoria
+Pessoa <|-- CriancaEscolar
+Pessoa <|-- PreAdolescente
+Pessoa <|-- AdolescenteTecnico
+Pessoa <|-- JovemAdultoUniversitario
+CicloVida "1" o-- "*" Pessoa : fases
+note right of Pessoa
+Classe abstrata base
+Implementa Encapsulamento (atributos protegidos)
+Polimorfismo: apresentarFase()
+Abstração: métodos abstratos
+Propriedades Python: nome, idade, localizacao
+end note
+note right of PrimeirasMemoria
+0-5 anos
+Primeiras memórias
+e descobertas
+end note
+note right of CriancaEscolar
+6-10 anos
+Escola, PlayStation,
+separação dos pais
+end note
+note right of PreAdolescente
+11-15 anos
+Transformação de
+personalidade,
+tecnologia
+end note
+note right of AdolescenteTecnico
+16-18 anos
+Técnico em
+Agropecuária,
+descoberta da TI
+end note
+note right of JovemAdultoUniversitario
+19-atual
+Faculdade, carreira
+em TI, Ciência
+de Dados
+end note
+@enduml

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ciclo de vida- Nicolas França</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 2rem;
+            color: white;
+            background: rgba(0,0,0,0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .poo-concepts {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .concept-badge {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            color: white;
+            font-weight: bold;
+            border: 1px solid rgba(255,255,255,0.2);
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .concept-badge:nth-child(1) { animation-delay: 0s; }
+        .concept-badge:nth-child(2) { animation-delay: 0.5s; }
+        .concept-badge:nth-child(3) { animation-delay: 1s; }
+        .concept-badge:nth-child(4) { animation-delay: 1.5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .timeline {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, #ff6b6b, #4ecdc4, #45b7d1, #f9ca24, #6c5ce7);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .fase-card {
+            position: relative;
+            margin: 3rem 0;
+            opacity: 0;
+            transform: translateY(50px);
+            animation: slideInUp 0.8s ease-out forwards;
+        }
+
+        .fase-card:nth-child(1) { animation-delay: 0.2s; }
+        .fase-card:nth-child(2) { animation-delay: 0.4s; }
+        .fase-card:nth-child(3) { animation-delay: 0.6s; }
+        .fase-card:nth-child(4) { animation-delay: 0.8s; }
+        .fase-card:nth-child(5) { animation-delay: 1s; }
+
+        @keyframes slideInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fase-card.left {
+            text-align: right;
+            padding-right: calc(50% + 3rem);
+        }
+
+        .fase-card.right {
+            text-align: left;
+            padding-left: calc(50% + 3rem);
+        }
+
+        .card-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .card-content:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            border-color: #667eea;
+        }
+
+        .idade-badge {
+            position: absolute;
+            top: -15px;
+            left: 2rem;
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .fase-titulo {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .fase-icon {
+            font-size: 2rem;
+        }
+
+        .detalhes {
+            display: none;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .detalhes.active {
+            display: block;
+            animation: fadeInDown 0.5s ease-out;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .atributo-section {
+            margin: 1rem 0;
+        }
+
+        .atributo-section h4 {
+            color: #667eea;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .atributo-lista {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .atributo-item {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 0.3rem 1rem;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: 50%;
+            top: 2rem;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: white;
+            border: 4px solid #667eea;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .control-panel {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            display: flex;
+            gap: 1rem;
+            z-index: 1000;
+        }
+
+        .control-btn {
+            padding: 1rem;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #667eea;
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .poo-explanation {
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .poo-explanation h3 {
+            color: #667eea;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .timeline::before {
+                left: 2rem;
+            }
+
+            .fase-card.left,
+            .fase-card.right {
+                text-align: left;
+                padding-left: 4rem;
+                padding-right: 1rem;
+            }
+
+            .timeline-dot {
+                left: 2rem;
+            }
+
+            .poo-concepts {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+
+        /* Cores específicas para cada fase */
+        .fase-0-5 { border-left: 5px solid #ff6b6b; }
+        .fase-6-10 { border-left: 5px solid #4ecdc4; }
+        .fase-11-15 { border-left: 5px solid #45b7d1; }
+        .fase-16-18 { border-left: 5px solid #f9ca24; }
+        .fase-19-atual { border-left: 5px solid #6c5ce7; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎭 Ciclo de Vida - Nicolas França</h1>
+        <p>Orientação a Objetos aplicada à minha trajetória de vida</p>
+        
+        <div class="poo-concepts">
+            <div class="concept-badge">🧬 HERANÇA</div>
+            <div class="concept-badge">🔒 ENCAPSULAMENTO</div>
+            <div class="concept-badge">🎭 POLIMORFISMO</div>
+            <div class="concept-badge">🎨 ABSTRAÇÃO</div>
+        </div>
+    </div>
+
+    <div class="timeline">
+        <!-- Fase 1: Primeiras Memórias -->
+        <div style="width:100%;display:flex;justify-content:center;margin-bottom:-2rem;z-index:2;position:relative;">
+            <img src="imagem_1.jpg" alt="0-5 anos" width="300" style="margin: 2rem 0 0 0; border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); background:#fff; padding:8px;">
+        </div>
+        <div class="fase-card left">
+            <div class="timeline-dot"></div>
+            <div class="card-content fase-0-5" onclick="toggleDetalhes(this)">
+                <div class="idade-badge">0-5 anos</div>
+                <h3 class="fase-titulo">
+                    <span class="fase-icon">🍼</span>
+                    Primeiras Memórias
+                </h3>
+                <p><strong>Localização:</strong> Porto Alegre → Cachoeira do Sul</p>
+                <p>Primeira palavra: "Papa" • Energético e brincalhão</p>
+                
+                <div class="detalhes">
+                    <div class="atributo-section">
+                        <h4>🧠 Personalidade</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">energético</span>
+                            <span class="atributo-item">brincalhão</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>📍 Experiências</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">Mudança Porto Alegre → Cachoeira</span>
+                            <span class="atributo-item">Pré-escola</span>
+                            <span class="atributo-item">Descoberta: vai ser irmão</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fase 2: Criança Escolar -->
+        <div style="width:100%;display:flex;justify-content:center;margin-bottom:-2rem;z-index:2;position:relative;">
+            <img src="imagem_2.jpg" alt="6-10 anos" width="300" style="margin: 2rem 0 0 0; border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); background:#fff; padding:8px;">
+        </div>
+        <div class="fase-card right">
+            <div class="timeline-dot"></div>
+            <div class="card-content fase-6-10" onclick="toggleDetalhes(this)">
+                <div class="idade-badge">6-10 anos</div>
+                <h3 class="fase-titulo">
+                    <span class="fase-icon">🎒</span>
+                    Criança Escolar
+                </h3>
+                <p><strong>Localização:</strong> Cachoeira do Sul</p>
+                <p>Irmã nasceu • PlayStation 2 • Primeiro computador</p>
+                
+                <div class="detalhes">
+                    <div class="atributo-section">
+                        <h4>🧠 Personalidade</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">respondão</span>
+                            <span class="atributo-item">brigão</span>
+                            <span class="atributo-item">observador</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🎯 Interesses</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">jogos eletrônicos</span>
+                            <span class="atributo-item">tecnologia básica</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>📍 Experiências</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">Separação temporária dos pais</span>
+                            <span class="atributo-item">PlayStation 2</span>
+                            <span class="atributo-item">Primeiro computador</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fase 3: Pré-Adolescente -->
+        <div style="width:100%;display:flex;justify-content:center;margin-bottom:-2rem;z-index:2;position:relative;">
+            <img src="imagem_3.jpg" alt="11-15 anos" width="300" style="margin: 2rem 0 0 0; border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); background:#fff; padding:8px;">
+        </div>
+        <div class="fase-card left">
+            <div class="timeline-dot"></div>
+            <div class="card-content fase-11-15" onclick="toggleDetalhes(this)">
+                <div class="idade-badge">11-15 anos</div>
+                <h3 class="fase-titulo">
+                    <span class="fase-icon">📚</span>
+                    Pré-Adolescente
+                </h3>
+                <p><strong>Localização:</strong> Cachoeira do Sul</p>
+                <p>Transformação: de brigão para calmo e recluso</p>
+                
+                <div class="detalhes">
+                    <div class="atributo-section">
+                        <h4>🔄 TRANSFORMAÇÃO</h4>
+                        <p>De <span style="text-decoration: line-through; color: #ff6b6b;">brigão</span> para <span style="color: #4ecdc4;">calmo e recluso</span></p>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🧠 Personalidade</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">calmo</span>
+                            <span class="atributo-item">recluso</span>
+                            <span class="atributo-item">leitor</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🎯 Interesses</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">tecnologia</span>
+                            <span class="atributo-item">jogos</span>
+                            <span class="atributo-item">leitura</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🛠️ Habilidades</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">facilidade com tecnologia</span>
+                            <span class="atributo-item">aptidão matemática</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fase 4: Adolescente Técnico -->
+        <div style="width:100%;display:flex;justify-content:center;margin-bottom:-2rem;z-index:2;position:relative;">
+            <img src="imagem_4.jpg" alt="16-18 anos" width="300" style="margin: 2rem 0 0 0; border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); background:#fff; padding:8px;">
+        </div>
+        <div class="fase-card right">
+            <div class="timeline-dot"></div>
+            <div class="card-content fase-16-18" onclick="toggleDetalhes(this)">
+                <div class="idade-badge">16-18 anos</div>
+                <h3 class="fase-titulo">
+                    <span class="fase-icon">🌱</span>
+                    Adolescente Técnico
+                </h3>
+                <p><strong>Localização:</strong> Cachoeira do Sul</p>
+                <p>Técnico Agropecuária • Descoberta da TI • Grécia</p>
+                
+                <div class="detalhes">
+                    <div class="atributo-section">
+                        <h4>💡 MOMENTO DECISIVO</h4>
+                        <p>Mudança de Agronomia para <span style="color: #f9ca24; font-weight: bold;">Sistemas de Informação</span></p>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🧠 Personalidade</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">preguiçoso</span>
+                            <span class="atributo-item">inteligente</span>
+                            <span class="atributo-item">esforço mínimo</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🛠️ Habilidades</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">inteligência natural</span>
+                            <span class="atributo-item">boas notas com pouco esforço</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>📍 Experiências</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">Técnico em Agropecuária</span>
+                            <span class="atributo-item">AMF Student Week</span>
+                            <span class="atributo-item">Viagem Grécia</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Fase 5: Jovem Adulto Universitário -->
+        <div style="width:100%;display:flex;justify-content:center;margin-bottom:-2rem;z-index:2;position:relative;">
+            <img src="imagem_5.jpg" alt="19 anos - atual" width="300" style="margin: 2rem 0 0 0; border-radius: 20px; box-shadow: 0 8px 32px rgba(0,0,0,0.18); background:#fff; padding:8px;">
+        </div>
+        <div class="fase-card left">
+            <div class="timeline-dot"></div>
+            <div class="card-content fase-19-atual" onclick="toggleDetalhes(this)">
+                <div class="idade-badge">19-atual</div>
+                <h3 class="fase-titulo">
+                    <span class="fase-icon">💻</span>
+                    Jovem Adulto Universitário
+                </h3>
+                <p><strong>Localização:</strong> Recanto (Casa do Estudante)</p>
+                <p>Sistemas de Informação • Ciência de Dados • Evolution</p>
+                
+                <div class="detalhes">
+                    <div class="atributo-section">
+                        <h4>🚀 EVOLUÇÃO PROFISSIONAL</h4>
+                        <p>Transição para <span style="color: #6c5ce7; font-weight: bold;">Ciência de Dados</span></p>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🧠 Personalidade</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">dedicado</span>
+                            <span class="atributo-item">reconhecido</span>
+                            <span class="atributo-item">em crescimento</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🎯 Interesses</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">ciência de dados</span>
+                            <span class="atributo-item">análise de dados</span>
+                            <span class="atributo-item">machine learning</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>🛠️ Habilidades</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">suporte técnico</span>
+                            <span class="atributo-item">relacionamento com pessoas</span>
+                            <span class="atributo-item">análise de dados</span>
+                        </div>
+                    </div>
+                    <div class="atributo-section">
+                        <h4>💼 Experiências Profissionais</h4>
+                        <div class="atributo-lista">
+                            <span class="atributo-item">Freelancer TI</span>
+                            <span class="atributo-item">BaitaTech</span>
+                            <span class="atributo-item">Projeto JET</span>
+                            <span class="atributo-item">Evolution</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="control-panel">
+        <button class="control-btn" onclick="mostrarTodos()" title="Mostrar todos os detalhes">📋</button>
+        <button class="control-btn" onclick="ocultarTodos()" title="Ocultar detalhes">📁</button>
+        <button class="control-btn" onclick="mostrarPOO()" title="Conceitos POO">🎓</button>
+        <button class="control-btn" onclick="executarSimulacao()" title="Simular execução">▶️</button>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="fecharModal()">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDetalhes(element) {
+            const detalhes = element.querySelector('.detalhes');
+            detalhes.classList.toggle('active');
+        }
+
+        function mostrarTodos() {
+            document.querySelectorAll('.detalhes').forEach(det => {
+                det.classList.add('active');
+            });
+        }
+
+        function ocultarTodos() {
+            document.querySelectorAll('.detalhes').forEach(det => {
+                det.classList.remove('active');
+            });
+        }
+
+        function mostrarPOO() {
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modal-body');
+            
+            modalBody.innerHTML = `
+                <div class="poo-explanation">
+                    <h2>🏆 Conceitos de POO Demonstrados</h2>
+                    
+                    <div style="text-align: left; margin: 2rem 0;">
+                        <h3>🧬 HERANÇA</h3>
+                        <p>Todas as 5 fases da vida herdam da classe abstrata <code>Pessoa</code></p>
+                        <ul>
+                            <li>Atributos comuns: nome, idade, localização, interesses, habilidades</li>
+                            <li>Métodos comuns: crescer(), mudarLocalizacao(), adicionarExperiencia()</li>
+                        </ul>
+                        
+                        <h3>🔒 ENCAPSULAMENTO</h3>
+                        <p>Atributos protegidos com acesso controlado</p>
+                        <ul>
+                            <li>Atributos privados: _nome, _idade, _localizacao</li>
+                            <li>Métodos de acesso: @property para leitura segura</li>
+                        </ul>
+                        
+                        <h3>🎭 POLIMORFISMO</h3>
+                        <p>Método <code>apresentar_fase()</code> implementado diferentemente em cada classe</p>
+                        <ul>
+                            <li>Mesma interface, comportamentos específicos</li>
+                            <li>Cada fase conta sua própria história</li>
+                        </ul>
+                        
+                        <h3>🎨 ABSTRAÇÃO</h3>
+                        <p>Classe <code>Pessoa</code> define interface comum sem implementação específica</p>
+                        <ul>
+                            <li>Método abstrato: apresentar_fase() deve ser implementado</li>
+                            <li>Template para todas as fases da vida</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function executarSimulacao() {
+            const modal = document.getElementById('modal');
+            const modalBody = document.getElementById('modal-body');
+            
+            modalBody.innerHTML = `
+                <div class="poo-explanation">
+                    <h2>▶️ Simulação do Ciclo de Vida</h2>
+                    <div id="simulacao-output" style="text-align: left; font-family: monospace; background: #f5f5f5; padding: 1rem; border-radius: 10px; height: 400px; overflow-y: auto;">
+                        <div>🌟 === INICIANDO CICLO DE VIDA DE NICOLAS FRANÇA ===</div>
+                    </div>
+                    <button onclick="iniciarSimulacao()" style="margin-top: 1rem; padding: 1rem 2rem; background: #667eea; color: white; border: none; border-radius: 10px; cursor: pointer;">
+                        Executar Simulação
+                    </button>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function iniciarSimulacao() {
+            const output = document.getElementById('simulacao-output');
+            const fases = [
+                { nome: 'Primeiras Memórias', idade: '0-5', emoji: '🍼', cor: '#ff6b6b' },
+                { nome: 'Criança Escolar', idade: '6-10', emoji: '🎒', cor: '#4ecdc4' },
+                { nome: 'Pré-Adolescente', idade: '11-15', emoji: '📚', cor: '#45b7d1' },
+                { nome: 'Adolescente Técnico', idade: '16-18', emoji: '🌱', cor: '#f9ca24' },
+                { nome: 'Jovem Adulto Universitário', idade: '19-atual', emoji: '💻', cor: '#6c5ce7' }
+            ];
+
+            let delay = 0;
+            output.innerHTML = '<div>🌟 === INICIANDO CICLO DE VIDA DE NICOLAS FRANÇA ===</div>';
+
+            fases.forEach((fase, index) => {
+                setTimeout(() => {
+                    output.innerHTML += `
+                        <div style="margin: 1rem 0; padding: 0.5rem; border-left: 4px solid ${fase.cor};">
+                            <div>${fase.emoji} === ${fase.nome.toUpperCase()} (${fase.idade} anos) ===</div>
+                            <div>✅ Objeto instanciado: ${fase.nome}("Nicolas França", ${fase.idade.split('-')[1] || '20'}, "Localização")</div>
+                            <div>🔄 Métodos executados: apresentar_fase(), adicionar_experiencia()</div>
+                            <div>📊 Status atualizado com sucesso!</div>
+                        </div>
+                    `;
+                    output.scrollTop = output.scrollHeight;
+                }, delay);
+                delay += 1000;
+            });
+
+            setTimeout(() => {
+                output.innerHTML += `
+                    <div style="margin: 1rem 0; padding: 0.5rem; background: #e8f5e8; border-radius: 5px;">
+                        <div>🎯 === CICLO DE VIDA COMPLETO ===</div>
+                        <div>✅ Todas as transformações aplicadas com sucesso!</div>
+                        <div>📈 Próximo objetivo: Consolidar carreira em Ciência de Dados</div>
+                    </div>
+                `;
+                output.scrollTop = output.scrollHeight;
+            }, delay + 500);
+        }
+
+        function fecharModal() {
+            document.getElementById('modal').style.display = 'none';
+        }
+
+        // Fechar modal clicando fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('modal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Animação inicial
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.fase-card').forEach((card, index) => {
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>
